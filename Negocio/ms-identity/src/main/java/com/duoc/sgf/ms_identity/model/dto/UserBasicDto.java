@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 @Setter
 public class UserBasicDto {
 
+    public UserBasicDto() {
+    }
+
     private Long id;
     private String rut;
     private String name;

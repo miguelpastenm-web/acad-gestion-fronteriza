@@ -11,44 +11,47 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-@Schema(description = "Datos requeridos para registrar o actualizar un documento de identidad en el sistema fronterizo.")
+@Schema(description = "DTO de entrada para crear o actualizar un documento de identidad.")
 public class IdentityDocumentRequestDto {
 
+    public IdentityDocumentRequestDto() {
+    }
+
     @NotNull(message = "El id del usuario es obligatorio")
-    @Schema(description = "Identificador único del ciudadano titular", example = "1")
+    @Schema(description = "Identificador del usuario dueño del documento", example = "1")
     private Long userId;
 
     @NotBlank(message = "El tipo de documento es obligatorio")
-    @Schema(description = "Tipo de documento presentado", example = "PASAPORTE")
+    @Schema(description = "Tipo de documento de identidad", example = "PASAPORTE")
     private String documentType;
 
     @NotBlank(message = "El número de documento es obligatorio")
-    @Schema(description = "Número o código alfanumérico del documento", example = "P987654321")
+    @Schema(description = "Número del documento de identidad", example = "ABC123456")
     private String documentNumber;
 
     @NotBlank(message = "El país emisor es obligatorio")
-    @Schema(description = "País que emitió el documento de identidad", example = "Chile")
+    @Schema(description = "País que emitió el documento", example = "CHILE")
     private String issuingCountry;
 
     @NotBlank(message = "El nombre del titular es obligatorio")
-    @Schema(description = "Nombre(s) legal(es) del titular tal como aparece en el documento", example = "Andrea")
+    @Schema(description = "Nombre del titular del documento", example = "Ana")
     private String holderName;
 
     @NotBlank(message = "El apellido del titular es obligatorio")
-    @Schema(description = "Apellido(s) legal(es) del titular", example = "Rojas")
+    @Schema(description = "Apellido del titular del documento", example = "Pérez")
     private String holderLastName;
 
     @NotNull(message = "La fecha de vencimiento es obligatoria")
-    @FutureOrPresent(message = "El documento no puede estar vencido")
-    @Schema(description = "Fecha de expiración del documento. No puede ser una fecha pasada.", example = "2032-10-15")
+    @FutureOrPresent(message = "La fecha de vencimiento debe ser actual o futura")
+    @Schema(description = "Fecha de vencimiento del documento", example = "2030-12-31")
     private LocalDate expirationDate;
 
-    @Schema(description = "Indica si el titular del documento es menor de edad", example = "false")
+    @Schema(description = "Indica si el titular es menor de edad", example = "false")
     private Boolean minor;
 
-    @Schema(description = "Indica si el titular (en caso de ser menor) posee autorización notarial para el tránsito", example = "true")
+    @Schema(description = "Indica si posee autorización notarial", example = "false")
     private Boolean notarizedAuthorization;
 
-    @Schema(description = "Estado actual del documento en el sistema", example = "ACTIVO")
+    @Schema(description = "Estado del documento", example = "PENDIENTE")
     private String status;
 }
