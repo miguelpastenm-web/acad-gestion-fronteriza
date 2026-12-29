@@ -122,6 +122,7 @@ Los commits de ambos se conservan en el historial.
 | [v1.0.0](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.0) | Proyecto universitario en equipo |
 | [v1.0.1](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.1) | README ordenado, con equipo, versiones y rutas corregidas |
 | [v1.1.0](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.1.0) | Contraseñas y clave JWT fuera del código, en un archivo `.env` |
+| [v1.1.1](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.1.1) | El inicio de sesión responde 401 si el usuario o la contraseña son incorrectos |
 
 ## Próximo paso
 
