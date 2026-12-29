@@ -3,6 +3,7 @@ package com.duoc.sgf.ms_auth.controller.handler;
 import com.duoc.sgf.ms_auth.model.dto.ErrorResponseDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,6 +26,19 @@ public class ApiExceptionHandler {
                 .build();
 
         return ResponseEntity.status(ex.getStatusCode()).body(response);
+    }
+
+    // Spring Security lanza esta misma excepción si el usuario no existe o si la contraseña no coincide.
+    // El mensaje no indica cuál de los dos datos falló.
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponseDto> handleBadCredentialsException(BadCredentialsException ex) {
+        ErrorResponseDto response = ErrorResponseDto.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .error("Usuario o contraseña incorrectos")
+                .build();
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
