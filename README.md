@@ -1,190 +1,121 @@
 # Sistema de Gestión Fronteriza (SGF)
 
-## Integrantes
+Plataforma de microservicios para gestionar procesos fronterizos: usuarios, documentos de identidad, solicitudes de visa, declaraciones de salud, logística, control fronterizo, auditoría y alertas.
 
-* Sebastián Monsalve
-* Miguel Pasten
-
----
-
-# Descripción del Proyecto
-
-El Sistema de Gestión Fronteriza (SGF) es una plataforma basada en arquitectura de microservicios orientada a la gestión y control de procesos fronterizos. La solución permite administrar usuarios, documentos de identidad, solicitudes de visa, declaraciones de salud, logística, control fronterizo, auditoría y alertas, utilizando una arquitectura distribuida y escalable.
-
-El proyecto fue desarrollado utilizando Spring Boot, Spring Cloud, Oracle Database, Kafka, Docker y API Gateway.
-
----
-
-# Arquitectura de Microservicios
-
-El sistema está compuesto por los siguientes microservicios:
-
-## Comunicación
-
-* ms-eurekaserver
-* ms-gateway
-
-## Seguridad
-
-* ms-auth
-* ms-audit
-* ms-alerts
-
-## Negocio
-
-* ms-users
-* ms-identity
-* ms-visa
-* ms-logistics
-* ms-health
-* ms-bordercontrol
-
----
-
-# Tecnologías Utilizadas
-
-* Java 21
-* Spring Boot
-* Spring Cloud Gateway
-* Eureka Server
-* OpenFeign
-* Oracle Database
-* Apache Kafka
-* Maven
-* Docker
-* Swagger OpenAPI
-* GitHub
-* Trello
-
----
-
-# Comunicación entre Microservicios
-
-La comunicación entre servicios se realiza mediante OpenFeign, permitiendo el intercambio de información entre los distintos dominios del sistema.
-
-Ejemplos:
-
-* Identity consulta usuarios en Users.
-* Visa consulta documentos de identidad.
-* BorderControl consulta información de salud y visas.
-* Audit registra eventos generados por otros servicios.
-
----
-
-# API Gateway
-
-El sistema utiliza Spring Cloud Gateway para centralizar el acceso a los microservicios.
-
-Puerto:
-
-```text
-9090
+```mermaid
+flowchart LR
+    C[Cliente] --> G[API Gateway<br/>puerto 9090]
+    G --> S[Seguridad<br/>auth, audit, alerts]
+    G --> N[Negocio<br/>users, identity, visa,<br/>logistics, health, bordercontrol]
+    N -->|eventos de Kafka| S
+    S --> O[(Oracle)]
+    N --> O
 ```
 
-Rutas principales:
+## Qué demuestra
 
-```text
-/api/users/**
-/api/identity/**
-/api/visa/**
-/api/logistics/**
-/api/health/**
-/api/bordercontrol/**
-/api/auth/**
-/api/audit/**
-/api/alerts/**
-```
+- **Arquitectura de microservicios:** 11 servicios con descubrimiento mediante Eureka y un API Gateway que centraliza el acceso.
+- **Seguridad:** inicio de sesión con JWT, que el gateway valida.
+- **Comunicación:** consultas entre servicios con OpenFeign y mensajería asíncrona con Kafka.
+- **Persistencia:** Oracle Database, con un usuario por servicio y migraciones con Flyway.
+- **Pruebas y trazabilidad:** pruebas unitarias con JUnit 5 y Mockito en los seis servicios de negocio, y registros (logs) de las operaciones.
 
----
+### Microservicios
 
-# Documentación Swagger
+| Grupo | Servicio | Qué hace |
+|---|---|---|
+| Comunicación | `ms-eurekaserver` | Registro y descubrimiento de servicios |
+| Comunicación | `ms-gateway` | Punto único de entrada |
+| Seguridad | `ms-auth` | Inicio de sesión y tokens |
+| Seguridad | `ms-audit` | Registro de los eventos de control fronterizo |
+| Seguridad | `ms-alerts` | Alertas a partir de los eventos de control fronterizo |
+| Negocio | `ms-users` | Usuarios |
+| Negocio | `ms-identity` | Documentos de identidad; consulta a `ms-users` |
+| Negocio | `ms-visa` | Solicitudes de visa; consulta los documentos de identidad |
+| Negocio | `ms-logistics` | Puestos fronterizos |
+| Negocio | `ms-health` | Declaraciones de salud |
+| Negocio | `ms-bordercontrol` | Control de cruces; consulta salud y visas, y publica eventos en Kafka |
 
-La documentación de la API está centralizada en el API Gateway. Los microservicios no exponen Swagger directamente, ya que están en una red interna de Docker sin puertos expuestos al exterior.
+## Tecnologías
 
-Ejemplo local:
+| Tecnología | Uso en el proyecto |
+|---|---|
+| Java 21, Spring Boot y Maven | Base de los microservicios |
+| Spring Cloud Gateway, Eureka y OpenFeign | Entrada, descubrimiento y comunicación entre servicios |
+| Oracle Database | Persistencia |
+| Apache Kafka | Eventos entre servicios |
+| Swagger / OpenAPI | Documentación de la API |
+| Docker Compose | Levanta todo el sistema en local |
 
-```text
-http://localhost:9090/swagger-ui.html
-```
-Desde ahí se puede seleccionar cualquier microservicio mediante el menú desplegable y explorar sus endpoints.
+El equipo usó GitHub para el control de versiones, Trello para planificar las tareas y Postman para probar los endpoints.
 
-No es posible acceder a http://localhost:8081/swagger-ui.html ni a ningún puerto individual de los microservicios desde fuera de Docker, ya que solo el gateway tiene el puerto 9090 expuesto al host.
+## Cómo ejecutarlo
 
----
-
-# Ejecución del Proyecto
-
-## Requisitos
-
-* Docker Desktop
-* Java 21
-* Maven
-* Git
-
-## Clonar repositorio
+Requisitos: Docker Desktop, Java 21, Maven y Git.
 
 ```bash
-git clone <url-del-repositorio>
-```
-
-## Levantar el proyecto
-
-Desde la raíz del proyecto:
-
-```bash
+git clone https://github.com/miguelpastenm-web/acad-gestion-fronteriza.git
+cd acad-gestion-fronteriza
 docker compose up --build -d
 ```
 
-## Verificar contenedores
+Para verificar los contenedores:
 
 ```bash
 docker ps
 ```
 
-## Detener servicios
+Para detener los servicios:
 
 ```bash
 docker compose down
 ```
 
----
+| Acceso | Puerto local |
+|---|---|
+| API Gateway | 9090 |
+| Oracle | 1555 |
 
-# Base de Datos
+Las contraseñas de `docker-compose.yml` son solo para uso local.
 
-El sistema utiliza Oracle Database ejecutándose mediante Docker.
+## Documentación
 
-Puerto Oracle:
+La API se explora con Swagger desde el gateway, con el sistema en marcha: `http://localhost:9090/swagger-ui.html`. El menú desplegable permite elegir el microservicio. Los servicios de negocio y seguridad están en la red interna de Docker, así que no se puede entrar a ellos por su propio puerto.
+
+Rutas principales:
 
 ```text
-1555
+/api/v1/auth/**
+/api/v1/users/**
+/api/v1/identity/**
+/api/v1/visas/**
+/api/v1/logistics/**
+/api/v1/health/**
+/api/v1/border-control/**
+/api/v1/audit/**
+/api/v1/alerts/**
 ```
 
----
+## Equipo
 
-# Herramientas de Gestión
+Proyecto universitario en equipo de **Sebastián Monsalve y Miguel Pasten** (2026).
 
-El proyecto fue gestionado utilizando:
+- **Sebastián Monsalve:** servicios de usuarios, identidad, visas, salud y control fronterizo; clientes Feign, pruebas unitarias de los servicios de negocio, registros (logs), mejoras en los Dockerfiles y documentación.
+- **Miguel Pasten:** estructura inicial de los microservicios, gateway, autenticación con JWT, auditoría, alertas y logística; Docker y Docker Compose, mappers y Swagger centralizado.
 
-* GitHub para control de versiones.
-* Trello para planificación y seguimiento de tareas.
-* Postman para pruebas de endpoints.
+Los commits de ambos se conservan en el historial.
 
----
+## Versiones
 
-# Características Implementadas
+| Versión | Qué es |
+|---|---|
+| [v1.0.0](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.0) | Proyecto universitario en equipo |
+| [v1.0.1](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.1) | README ordenado, con equipo, versiones y rutas corregidas |
 
-* Arquitectura basada en microservicios.
-* API Gateway centralizado.
-* Descubrimiento de servicios mediante Eureka.
-* Comunicación entre servicios utilizando OpenFeign.
-* Persistencia de datos con Oracle Database.
-* Mensajería asíncrona mediante Kafka.
-* Contenerización utilizando Docker.
-* Documentación mediante Swagger/OpenAPI.
-* Logging para monitoreo y trazabilidad de operaciones.
+## Próximo paso
 
----
+Sacar las contraseñas locales de `docker-compose.yml` a un archivo `.env`. Está planificado, todavía no implementado.
 
-# Estado del Proyecto
+## Licencia
 
-Proyecto funcional desarrollado como parte de la asignatura Desarrollo FullStack 1, implementando una arquitectura distribuida basada en microservicios y buenas prácticas de desarrollo de software.
+[MIT](LICENSE)
