@@ -56,6 +56,12 @@ Requisitos: Docker Desktop, Java 21, Maven y Git.
 ```bash
 git clone https://github.com/miguelpastenm-web/acad-gestion-fronteriza.git
 cd acad-gestion-fronteriza
+cp .env.example .env
+```
+
+Completa los tres valores de `.env`. El archivo trae el comando para generar cada uno, y sin ellos Docker Compose se detiene con un aviso. Después levanta el sistema:
+
+```bash
 docker compose up --build -d
 ```
 
@@ -76,7 +82,11 @@ docker compose down
 | API Gateway | 9090 |
 | Oracle | 1555 |
 
-Las contraseñas de `docker-compose.yml` son solo para uso local.
+Las claves viven solo en `.env`, que no se sube al repositorio. Oracle crea sus usuarios una sola vez, con el `DB_PASS` de ese momento: si vienes de una versión anterior o cambias esa clave, hay que crear la base de nuevo con `docker compose down -v`, que **borra los datos locales**.
+
+Para ejecutar un servicio fuera de Docker, define antes en la terminal `DB_PASS`, si usa la base de datos, y `JWT_SECRET`, si es `ms-auth` o `ms-gateway`. El código ya no trae valores por defecto.
+
+Las claves escritas en las versiones 1.0.0 y 1.0.1 eran de desarrollo local y no deben reutilizarse. Las cuentas para iniciar sesión que crea `ms-auth` son ficticias y están en [`DataInitializer.java`](Seguridad/ms-auth/src/main/java/com/duoc/sgf/ms_auth/config/DataInitializer.java).
 
 ## Documentación
 
@@ -111,10 +121,11 @@ Los commits de ambos se conservan en el historial.
 |---|---|
 | [v1.0.0](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.0) | Proyecto universitario en equipo |
 | [v1.0.1](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.0.1) | README ordenado, con equipo, versiones y rutas corregidas |
+| [v1.1.0](https://github.com/miguelpastenm-web/acad-gestion-fronteriza/releases/tag/v1.1.0) | Contraseñas y clave JWT fuera del código, en un archivo `.env` |
 
 ## Próximo paso
 
-Sacar las contraseñas locales de `docker-compose.yml` a un archivo `.env`. Está planificado, todavía no implementado.
+Usar en Oracle cuentas con permisos mínimos: hoy cada servicio entra con permisos de administrador (DBA). Está planificado, todavía no implementado.
 
 ## Licencia
 

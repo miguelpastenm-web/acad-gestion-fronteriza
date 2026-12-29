@@ -53,20 +53,22 @@ services:
     container_name: sgf_oracle_server
     restart: on-failure
     environment:
-      - ORACLE_PASSWORD=Admin12345*
+      - "ORACLE_PASSWORD=${ORACLE_PASSWORD:?falta en .env; copia .env.example y complétalo}"
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
     ports:
       - "1555:1521"
     networks:
       - sgf-network
     volumes:
       - oracle_data:/opt/oracle/oradata
-      - ./init-oracle.sql:/container-entrypoint-initdb.d/init.sql
+      - ./init-oracle.sh:/container-entrypoint-initdb.d/init-oracle.sh:ro
     deploy:
       resources:
         limits:
           memory: 1600M
     healthcheck:
-      test: ["CMD", "sqlplus", "-L", "system/Admin12345*@localhost:1521/FREE", "as", "sysdba", "<<<", "exit"]
+      # Lista cuando la base está abierta y init-oracle.sh terminó de crear los usuarios
+      test: ["CMD-SHELL", "echo \"SELECT 'LISTO' FROM dba_role_privs WHERE grantee = 'MS_ALERTS' AND granted_role = 'DBA';\" | sqlplus -S / as sysdba | grep -q LISTO"]
       interval: 30s
       timeout: 15s
       retries: 5
@@ -107,9 +109,9 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_auth
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
-      - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      - "JWT_SECRET=${JWT_SECRET:?falta en .env; copia .env.example y complétalo}"
       - JWT_EXPIRATION=86400000
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -131,7 +133,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_users
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -153,7 +155,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_identity
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -175,7 +177,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_visa
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -197,7 +199,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_logistics
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -219,7 +221,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_health
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - SPRING_FLYWAY_CLEAN_DISABLED=false
       - SPRING_FLYWAY_CLEAN_ON_VALIDATION_ERROR=true
@@ -243,7 +245,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_border
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - KAFKA_SERVER=kafka-1:9092
       - SPRING_FLYWAY_CLEAN_DISABLED=false
@@ -266,7 +268,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_audit
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - KAFKA_SERVER=kafka-1:9092
       - SPRING_FLYWAY_CLEAN_DISABLED=false
@@ -289,7 +291,7 @@ services:
       - DB_HOST=oracle-server
       - DB_PORT=1521
       - DB_USER=ms_alerts
-      - DB_PASS=Admin12345
+      - "DB_PASS=${DB_PASS:?falta en .env; copia .env.example y complétalo}"
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
       - KAFKA_SERVER=kafka-1:9092
       - SPRING_FLYWAY_CLEAN_DISABLED=false
@@ -315,7 +317,7 @@ services:
         condition: service_healthy
     environment:
       - EUREKA_URL=http://ms-eurekaserver:8761/eureka/
-      - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      - "JWT_SECRET=${JWT_SECRET:?falta en .env; copia .env.example y complétalo}"
       - JWT_EXPIRATION=86400000
     networks:
       - sgf-network
